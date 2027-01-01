@@ -226,4 +226,15 @@
       else draw();
     });
   }
+
+  document.querySelectorAll("[data-project-photo]").forEach((img) => {
+    const cover = img.closest(".project-cover");
+    const markReady = () => cover?.classList.add("has-photo");
+    if (img.complete && img.naturalWidth > 0) markReady();
+    img.addEventListener("load", markReady);
+    img.addEventListener("error", () => {
+      img.removeAttribute("src");
+      cover?.classList.remove("has-photo");
+    });
+  });
 })();

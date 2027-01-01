@@ -30,3 +30,15 @@ After GitHub finishes the first deploy, the site is at:
 - Hero, about, education, leadership, skills, projects, and contact
 - Dark theme with crimson accents
 - Scroll and hover animations, with reduced-motion support
+
+## Project photos
+
+Each project card has a photo container. Add screenshots to `assets/projects/` with these names:
+
+- `gabay.jpg`
+- `batcave.jpg`
+- `econ-merse.jpg`
+- `altura-bata.jpg`
+- `financial-compass.jpg`
+
+Until a file is there, the card keeps the gradient cover.
