@@ -33,12 +33,12 @@ After GitHub finishes the first deploy, the site is at:
 
 ## Project photos
 
-Each project card has a photo container. Add screenshots to `assets/projects/` with these names:
+Each project card is a swipeable gallery. Add numbered screenshots to that project's folder:
 
-- `gabay.jpg`
-- `batcave.jpg`
-- `econ-merse.jpg`
-- `altura-bata.jpg`
-- `financial-compass.jpg`
+- `assets/projects/gabay/1.jpg`, `2.jpg`, `3.jpg`…
+- `assets/projects/batcave/1.jpg`…
+- `assets/projects/econ-merse/1.jpg`…
+- `assets/projects/altura-bata/1.jpg`…
+- `assets/projects/financial-compass/1.jpg`…
 
-Until a file is there, the card keeps the gradient cover.
+JPG, PNG, and WebP work. Up to 8 photos per project. Until files are there, the card keeps the gradient cover.

@@ -227,14 +227,118 @@
     });
   }
 
-  document.querySelectorAll("[data-project-photo]").forEach((img) => {
-    const cover = img.closest(".project-cover");
-    const markReady = () => cover?.classList.add("has-photo");
-    if (img.complete && img.naturalWidth > 0) markReady();
-    img.addEventListener("load", markReady);
-    img.addEventListener("error", () => {
-      img.removeAttribute("src");
-      cover?.classList.remove("has-photo");
+  const tryImage = (src) => fetch(src, { method: "HEAD" })
+    .then((response) => (response.ok ? src : null))
+    .catch(() => null);
+
+  const initGallery = async (cover) => {
+    const folder = cover.dataset.folder;
+    const title = cover.dataset.title || "Project";
+    const track = cover.querySelector(".gallery-track");
+    const dots = cover.querySelector(".gallery-dots");
+    const prev = cover.querySelector(".gallery-nav.prev");
+    const next = cover.querySelector(".gallery-nav.next");
+    const viewport = cover.querySelector(".gallery-viewport");
+    const extensions = ["jpg", "jpeg", "png", "webp"];
+    const found = [];
+
+    for (let i = 1; i <= 8; i += 1) {
+      let match = null;
+      for (const ext of extensions) {
+        match = await tryImage(`${folder}/${i}.${ext}`);
+        if (match) break;
+      }
+      if (!match) break;
+      found.push(match);
+    }
+
+    found.forEach((src, index) => {
+      const slide = document.createElement("figure");
+      slide.className = "gallery-slide";
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `${title} screenshot ${index + 1}`;
+      img.width = 960;
+      img.height = 640;
+      slide.appendChild(img);
+      track.appendChild(slide);
     });
+
+    if (!found.length) return;
+
+    cover.classList.add("has-photo");
+    if (found.length > 1) cover.classList.add("has-photos");
+
+    let index = 0;
+    const count = found.length;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const go = (nextIndex, animate = true) => {
+      index = (nextIndex + count) % count;
+      track.style.transition = animate && !reduce ? "transform 0.35s ease" : "none";
+      track.style.transform = `translateX(-${index * 100}%)`;
+      dots.querySelectorAll("button").forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === index);
+        dot.setAttribute("aria-selected", String(i === index));
+      });
+    };
+
+    dots.innerHTML = "";
+    found.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("role", "tab");
+      dot.setAttribute("aria-label", `${title} photo ${i + 1}`);
+      dot.addEventListener("click", () => go(i));
+      dots.appendChild(dot);
+    });
+
+    prev?.addEventListener("click", () => go(index - 1));
+    next?.addEventListener("click", () => go(index + 1));
+
+    let startX = 0;
+    let delta = 0;
+    let dragging = false;
+
+    const onPointerDown = (event) => {
+      if (count < 2) return;
+      dragging = true;
+      startX = event.clientX;
+      delta = 0;
+      track.style.transition = "none";
+      viewport.setPointerCapture?.(event.pointerId);
+    };
+
+    const onPointerMove = (event) => {
+      if (!dragging) return;
+      delta = event.clientX - startX;
+      const width = viewport.clientWidth || 1;
+      track.style.transform = `translateX(calc(-${index * 100}% + ${delta}px))`;
+      if (Math.abs(delta) > width * 0.08) event.preventDefault();
+    };
+
+    const onPointerUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      const width = viewport.clientWidth || 1;
+      if (delta < -width * 0.18) go(index + 1);
+      else if (delta > width * 0.18) go(index - 1);
+      else go(index);
+    };
+
+    viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointermove", onPointerMove);
+    viewport.addEventListener("pointerup", onPointerUp);
+    viewport.addEventListener("pointercancel", onPointerUp);
+    viewport.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") go(index - 1);
+      if (event.key === "ArrowRight") go(index + 1);
+    });
+    viewport.setAttribute("tabindex", "0");
+    go(0, false);
+  };
+
+  document.querySelectorAll("[data-gallery]").forEach((cover) => {
+    initGallery(cover);
   });
 })();
